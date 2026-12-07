@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أوقات الصلاة - المغرب</title>
+<style>
+body{font-family:system-ui;background:#0f172a;color:#fff;text-align:center;margin:0;padding:20px}
+.card{background:#1e293b;padding:20px;border-radius:20px;max-width:450px;margin:auto}
+select{padding:12px;width:100%;border-radius:12px;font-size:18px;margin:15px 0}
+.row{display:flex;justify-content:space-between;padding:12px;border-bottom:1px solid #334155;font-size:19px}
+.row b{color:#facc15}
+#next{font-size:22px;color:#4ade80;margin:15px 0}
+h1{color:#facc15}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>🕌 أوقات الصلاة</h1>
+<p id="date">...</p>
+<select id="city" onchange="load()">
+<option value="Casablanca">الدار البيضاء</option>
+<option value="Rabat">الرباط</option>
+<option value="Fes">فاس</option>
+<option value="Marrakech">مراكش</option>
+<option value="Agadir">أكادير</option>
+<option value="Tangier">طنجة</option>
+<option value="Meknes">مكناس</option>
+<option value="Oujda">وجدة</option>
+<option value="Kenitra">القنيطرة</option>
+<option value="Tetouan">تطوان</option>
+</select>
+<div id="next">...</div>
+<div id="times"></div>
+</div>
+<script>
+async function load(){
+let city=document.getElementById('city').value;
+let r=await fetch(`https://api.aladhan.com/v1/timingsByCity?city=${city}&country=Morocco&method=5`);
+let j=await r.json();
+let t=j.data.timings;
+document.getElementById('date').innerText=j.data.date.hijri.day+' '+j.data.date.hijri.month.ar+' '+j.data.date.hijri.year+' هـ - '+j.data.date.gregorian.date;
+let names={Fajr:'الفجر',Sunrise:'الشروق',Dhuhr:'الظهر',Asr:'العصر',Maghrib:'المغرب',Isha:'العشاء'};
+let h='';
+for(let k in names){h+=`<div class="row"><span>${names[k]}</span><b>${t[k].slice(0,5)}</b></div>`}
+document.getElementById('times').innerHTML=h;
+}
+load();
+</script>
+</body>
+</html>
